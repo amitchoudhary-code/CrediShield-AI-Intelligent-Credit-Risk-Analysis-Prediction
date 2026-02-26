@@ -1,0 +1,132 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>CreditPredict — Orbifi Style</title>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;600;700;800&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="style.css">
+</head>
+<body class="theme-a">
+  <header>
+    <div class="logo">CreditPredict</div>
+    <nav>
+      <a href="#hero">Home</a>
+      <a href="#features">Features</a>
+      <a href="#ml-summary">Project</a>
+      <a href="cards.html">Card Designs</a>
+      <a href="predict.html">Predict</a>
+
+    </nav>
+
+    <div class="header-actions">
+      <button class="btn-primary">Sign In</button>
+
+      <div class="style-switcher" id="styleSwitcher">
+        <button class="style-btn" id="styleBtn">
+          <span id="styleLabel">Style A</span>
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" aria-hidden><path d="M6 9l6 6 6-6" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+        </button>
+
+        <div class="style-menu" id="styleMenu" aria-hidden="true">
+          <button class="style-item" data-style="a">A — Clean Fintech</button>
+          <button class="style-item" data-style="b">B — Orbifi Premium</button>
+          <button class="style-item" data-style="c">C — Corporate Gold</button>
+          <button class="style-item" data-style="d">D — Hybrid Modern</button>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <main class="page-transition">
+
+  <!-- HERO -->
+  <section id="hero" class="hero">
+    <div class="orb-bg" aria-hidden="true"></div>
+    <div class="particles" aria-hidden="true"></div>
+
+    <div class="floating-cards" aria-hidden="true">
+      <div class="float-card card-large" data-tilt>
+        <div class="chip"></div>
+        <div class="number">**** 4321</div>
+        <div class="holder">amit choudhary
+          
+        </div>
+        <div class="expiry">12/28</div>
+      </div>
+      <div class="float-card card-chart" data-tilt>
+        <div class="chart-title">Credit Score Trend</div>
+        <div class="chart-bars"><div style="height:70%"></div><div style="height:45%"></div><div style="height:85%"></div><div style="height:60%"></div></div>
+      </div>
+      <div class="float-card card-mini" data-tilt>
+        <div class="mini-avatar"></div>
+        <div class="mini-text"><div class="line1"></div><div class="line2"></div></div>
+      </div>
+    </div>
+
+    <div class="hero-content">
+      <h1>Smart Credit Risk. Simple Decisions.</h1>
+      <p>An Orbifi-inspired dashboard experience for predicting credit defaults using ML with a clean fintech UI — ideal for final-year projects and demos.</p>
+      <div class="cta"><button class="btn-primary" onclick="document.querySelector('#ml-summary').scrollIntoView({behavior:'smooth'})">Get Started</button></div>
+    </div>
+  </section>
+
+  <!-- FEATURES (with HEX BG) -->
+  <section id="features" class="section hex-bg reveal">
+    <div class="section-title">Platform Features</div>
+    <div class="cards">
+      <div class="card-feature" data-tilt><h3>AI Powered Risk Engine</h3><p>Predict credit defaults with RandomForest, XGBoost and Logistic Regression.</p></div>
+      <div class="card-feature" data-tilt><h3>Live Financial Insights</h3><p>Track risk patterns, borrower stability and income‑loan ratios instantly.</p></div>
+      <div class="card-feature" data-tilt><h3>Real-Time Explainability</h3><p>SHAP feature explanations integrated in the dashboard.</p></div>
+      <div class="card-feature" data-tilt><h3>Auto-Sync Dashboard</h3><p>Predictions and logs update dynamically for monitoring.</p></div>
+    </div>
+  </section>
+
+  <!-- ML PROJECT SUMMARY (hex background) -->
+  <section id="ml-summary" class="section hex-bg reveal">
+    <div class="section-title">Credit Card Behaviour Score Prediction</div>
+
+    <p class="info-desc">A machine-learning system designed to help banks identify customers who are likely to default next month. The model prioritizes recall to minimize undetected defaulters, while keeping precision reasonable to avoid unnecessary account actions.</p>
+
+    <div class="info-grid">
+      <div class="info-box" data-tilt><h3>Objective</h3><p>Predict upcoming credit defaults and prioritize early detection of high-risk accounts.</p></div>
+      <div class="info-box" data-tilt><h3>Dataset</h3><p>Training: 25,247 rows · Validation: 5,016 rows · Target: <code>next_month_default</code></p></div>
+      <div class="info-box" data-tilt><h3>Feature Engineering</h3><p>delinquency_streak · PAY_TO_BILL_ratio · credit_utilization · payment_volatility</p></div>
+      <div class="info-box" data-tilt><h3>Preprocessing</h3><p>Categorical normalization · Imputation · StandardScaler · SMOTE for imbalance</p></div>
+      <div class="info-box" data-tilt><h3>Models</h3><p>Logistic Regression · Decision Tree · XGBoost · LightGBM</p></div>
+      <div class="info-box" data-tilt><h3>Business Metric</h3><p>F<sub>2</sub>-Score (β=2) to favor recall for risk-sensitive decisions.</p></div>
+    </div>
+
+    <div style="margin-top:18px;overflow:auto">
+      <table class="info-table">
+        <thead><tr><th>Model</th><th>F2 Score</th><th>Precision</th><th>Recall</th><th>AUC-ROC</th></tr></thead>
+        <tbody>
+          <tr><td>XGBoost</td><td class="em">0.8065</td><td>0.8911</td><td>0.8050</td><td>0.9336</td></tr>
+          <tr><td>LightGBM</td><td class="em">0.6039</td><td>0.2716</td><td>0.8701</td><td>0.9302</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </section>
+
+  <!-- PREDICT (placeholder) -->
+  <section id="predict" class="section reveal">
+    <div class="section-title">Prediction</div>
+    <div class="card-feature">
+      <h3>Try a quick prediction</h3>
+      <p>The production demo can send form data to your model endpoint. (Form integration is optional — I can add an API hook if you provide the model endpoint.)</p>
+    </div>
+  </section>
+
+  <footer class="reveal">
+    <div>&copy; <strong>CreditPredict</strong> — For student projects & prototypes</div>
+    <div class="social"><a class="ctrl" href="cards.html">Card Gallery</a><a class="ctrl" href="project.html">Full Project</a></div>
+  </footer>
+
+  </main>
+
+  <div id="pageLoader"><div class="loader-glow"></div></div>
+ <script src="config.js"></script>
+<script src="script.js"></script>
+
+</body>
+</html>

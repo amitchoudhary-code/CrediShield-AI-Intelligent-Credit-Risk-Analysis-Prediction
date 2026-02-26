@@ -1,0 +1,728 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"/>
+<meta name="viewport" content="width=device-width,initial-scale=1"/>
+<title>Predict — CreditPredict</title>
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;600;700;800&display=swap" rel="stylesheet"/>
+<link rel="stylesheet" href="style.css"/>
+<meta name="backend-url" content="http://127.0.0.1:5000"/>
+
+<style>
+.field-label {
+  display: block;
+  font-size: 11px;
+  font-weight: 600;
+  letter-spacing: 0.8px;
+  text-transform: uppercase;
+  color: var(--muted);
+  margin-bottom: 5px;
+}
+.field-label .req { color: var(--accent1); margin-left: 2px; }
+.field-label .tip {
+  display: inline-block;
+  width: 14px; height: 14px;
+  border-radius: 50%;
+  border: 1px solid var(--border-color);
+  text-align: center;
+  line-height: 13px;
+  font-size: 9px;
+  cursor: help;
+  margin-left: 4px;
+  color: var(--muted);
+  position: relative;
+}
+.field-label .tip::after {
+  content: attr(data-tip);
+  position: absolute;
+  bottom: 120%;
+  left: 50%;
+  transform: translateX(-50%);
+  background: var(--bg-2);
+  border: 1px solid var(--border-color);
+  color: var(--text);
+  font-size: 10px;
+  padding: 6px 9px;
+  border-radius: 8px;
+  white-space: normal;
+  min-width: 150px;
+  text-align: center;
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 0.15s;
+  z-index: 200;
+  font-weight: 400;
+  text-transform: none;
+  letter-spacing: 0;
+}
+.field-label .tip:hover::after { opacity: 1; }
+
+.field-input, .field-select {
+  width: 100%;
+  background: var(--glass-contrast);
+  border: 1px solid var(--border-color);
+  border-radius: 10px;
+  padding: 10px 13px;
+  color: var(--text);
+  font-family: 'Inter', sans-serif;
+  font-size: 13px;
+  transition: border-color 0.2s, box-shadow 0.2s;
+  -moz-appearance: textfield;
+}
+.field-input::placeholder { color: var(--muted); opacity: 0.5; }
+input::-webkit-outer-spin-button,
+input::-webkit-inner-spin-button { -webkit-appearance: none; }
+.field-input:focus, .field-select:focus {
+  outline: none;
+  border-color: var(--accent1);
+  box-shadow: 0 0 0 3px rgba(124,77,255,0.14);
+}
+.field-select {
+  cursor: pointer;
+  appearance: none;
+  background-color: var(--glass-contrast);
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='10' height='10' viewBox='0 0 24 24' fill='%23aab0cb'%3E%3Cpath d='M7 10l5 5 5-5z'/%3E%3C/svg%3E");
+  background-repeat: no-repeat;
+  background-position: right 11px center;
+  padding-right: 28px;
+}
+.field-select option { background: var(--bg-1); color: var(--text); }
+
+.fg-3 { display: grid; grid-template-columns: repeat(3,1fr); gap: 12px; }
+@media(max-width:680px) { .fg-3 { grid-template-columns: repeat(2,1fr); } }
+
+.predict-layout {
+  display: grid;
+  grid-template-columns: 1fr 370px;
+  gap: 24px;
+  align-items: start;
+}
+@media(max-width:960px) { .predict-layout { grid-template-columns: 1fr; } }
+
+.card-section-label {
+  font-size: 10px;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 1.4px;
+  color: var(--accent2);
+  margin-bottom: 14px;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.card-section-label::after {
+  content: '';
+  flex: 1;
+  height: 1px;
+  background: var(--border-color);
+}
+
+.hint {
+  font-size: 11px;
+  color: var(--muted);
+  margin-bottom: 12px;
+  line-height: 1.6;
+  padding: 8px 11px;
+  border-left: 2px solid var(--accent1);
+  border-radius: 0 6px 6px 0;
+  background: var(--glass-contrast);
+}
+.hint strong { color: var(--text); }
+
+.month-tag {
+  font-size: 9px;
+  background: rgba(124,77,255,0.15);
+  color: var(--accent1);
+  border-radius: 4px;
+  padding: 1px 5px;
+  margin-left: 4px;
+  font-weight: 600;
+  letter-spacing: 0;
+  text-transform: none;
+}
+
+.risk-head { font-size: 22px; font-weight: 800; letter-spacing: -0.5px; margin-bottom: 2px; }
+.risk-sub  { font-size: 12px; color: var(--muted); margin-bottom: 16px; }
+
+.mini-label {
+  font-size: 10px;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 1px;
+  color: var(--accent1);
+  margin: 14px 0 7px;
+}
+
+.factors-ul {
+  list-style: none;
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+  font-size: 12px;
+  color: var(--muted);
+}
+.factors-ul li::before { content: '→ '; color: var(--accent2); }
+
+.divider { border: none; border-top: 1px solid var(--border-color); margin: 14px 0; }
+
+.whatif-row { display: flex; gap: 8px; margin-top: 8px; }
+.whatif-row .field-input { font-size: 12px; padding: 8px 11px; }
+#simResult { margin-top: 8px; font-size: 12px; color: var(--muted); min-height: 18px; }
+
+.hist-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  background: var(--glass-contrast);
+  border: 1px solid var(--border-color);
+  border-radius: 10px;
+  padding: 9px 12px;
+  margin-bottom: 8px;
+  font-size: 12px;
+}
+.hist-row-right { color: var(--muted); font-size: 11px; }
+.hist-badge { font-size: 10px; font-weight: 700; padding: 2px 8px; border-radius: 20px; }
+.hist-HIGH   { background: rgba(255,80,80,0.15);   color: #ff6b6b; }
+.hist-MEDIUM { background: rgba(255,184,79,0.15);  color: #ffb84f; }
+.hist-LOW    { background: rgba(78,245,140,0.15);  color: #4ef58c; }
+
+.aside-head {
+  font-size: 10px;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 1.2px;
+  color: var(--muted);
+  margin-bottom: 14px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+.btn-sm {
+  padding: 4px 10px;
+  font-size: 10px;
+  border-radius: 8px;
+  border: 1px solid var(--border-color);
+  background: var(--glass-contrast);
+  color: var(--muted);
+  cursor: pointer;
+  font-weight: 600;
+  transition: color 0.2s, border-color 0.2s;
+}
+.btn-sm:hover { color: var(--text); border-color: var(--accent1); }
+
+.placeholder-text { font-size: 13px; color: var(--muted); text-align: center; padding: 24px 0; opacity: 0.65; }
+#chartPlaceholder { font-size: 11px; color: var(--muted); text-align: center; padding: 10px 0; }
+
+.spinner {
+  display: inline-block;
+  width: 13px; height: 13px;
+  border: 2px solid var(--border-color);
+  border-top-color: var(--accent1);
+  border-radius: 50%;
+  animation: _spin 0.7s linear infinite;
+  vertical-align: middle;
+  margin-right: 5px;
+}
+@keyframes _spin { to { transform: rotate(360deg); } }
+
+#form-status { margin-top: 10px; font-size: 12px; color: var(--muted); min-height: 18px; text-align: center; }
+#aiAdvice    { font-size: 13px; color: var(--muted); line-height: 1.75; }
+
+.form-card { margin-bottom: 18px; }
+
+/* Override notice */
+.override-notice {
+  margin-top: 10px;
+  padding: 8px 11px;
+  border-radius: 8px;
+  background: rgba(59,177,255,0.08);
+  border: 1px solid rgba(59,177,255,0.2);
+  font-size: 11px;
+  color: var(--accent2);
+  line-height: 1.5;
+}
+
+/* Debug panel */
+.debug-panel {
+  margin-top: 10px;
+  padding: 8px 11px;
+  border-radius: 8px;
+  background: rgba(255,255,255,0.02);
+  border: 1px solid var(--border-color);
+  font-size: 10px;
+  color: var(--muted);
+  font-family: monospace;
+  line-height: 1.7;
+}
+.debug-panel summary {
+  cursor: pointer;
+  font-weight: 700;
+  letter-spacing: 0.5px;
+  color: var(--muted);
+  font-family: 'Inter', sans-serif;
+}
+</style>
+</head>
+
+<body class="theme-b hex-bg page-loaded">
+
+<div id="pageLoader"><div class="loader-glow"></div></div>
+
+<header>
+  <div class="logo">CreditPredict</div>
+  <nav>
+    <a href="index.html">Home</a>
+    <a href="cards.html">Card Designs</a>
+    <a href="project.html">Project</a>
+  </nav>
+</header>
+
+<main class="section page-transition reveal">
+
+  <div class="section-title">Credit Risk Prediction</div>
+  <p style="color:var(--muted);margin-top:-14px;margin-bottom:32px;font-size:14px">
+    Enter a customer's financial data to generate a default risk assessment.
+  </p>
+
+  <div class="predict-layout">
+
+    <!-- LEFT: FORM -->
+    <div>
+      <form id="predictForm">
+
+        <!-- 1: Customer & Account -->
+        <div class="card-feature form-card">
+          <div class="card-section-label">👤 Customer &amp; Account</div>
+          <div class="fg-3">
+            <div>
+              <label class="field-label">
+                Credit Limit (NT$) <span class="req">*</span>
+                <span class="tip" data-tip="Total credit line in New Taiwan Dollars">?</span>
+              </label>
+              <input class="field-input" name="LIMIT_BAL" type="number" placeholder="e.g. 50000" min="0" required/>
+            </div>
+            <div>
+              <label class="field-label">Age <span class="req">*</span></label>
+              <input class="field-input" name="age" type="number" placeholder="e.g. 30" min="18" max="99" required/>
+            </div>
+            <div>
+              <label class="field-label">
+                Sex <span class="req">*</span>
+                <span class="tip" data-tip="1 = Male · 2 = Female">?</span>
+              </label>
+              <select class="field-select" name="sex" required>
+                <option value="" disabled selected>Select…</option>
+                <option value="1">Male (1)</option>
+                <option value="2">Female (2)</option>
+              </select>
+            </div>
+            <div>
+              <label class="field-label">
+                Marital Status <span class="req">*</span>
+                <span class="tip" data-tip="1 = Married · 2 = Single · 3 = Other">?</span>
+              </label>
+              <select class="field-select" name="marriage" required>
+                <option value="" disabled selected>Select…</option>
+                <option value="1">Married (1)</option>
+                <option value="2">Single (2)</option>
+                <option value="3">Other (3)</option>
+              </select>
+            </div>
+            <div>
+              <label class="field-label">
+                Education <span class="req">*</span>
+                <span class="tip" data-tip="1 = Graduate · 2 = University · 3 = High School · 4 = Other">?</span>
+              </label>
+              <select class="field-select" name="education" required>
+                <option value="" disabled selected>Select…</option>
+                <option value="1">Graduate (1)</option>
+                <option value="2">University (2)</option>
+                <option value="3">High School (3)</option>
+                <option value="4">Other (4)</option>
+              </select>
+            </div>
+          </div>
+        </div>
+
+        <!-- 2: Repayment Status -->
+        <div class="card-feature form-card">
+          <div class="card-section-label">📅 Repayment Status — Last 6 Months</div>
+          <div class="hint">
+            <strong>−2</strong> No credit use &nbsp;·&nbsp;
+            <strong>−1</strong> Paid in full &nbsp;·&nbsp;
+            <strong>0</strong> Minimum paid &nbsp;·&nbsp;
+            <strong>1+</strong> Months delayed (higher = worse)
+          </div>
+          <div class="fg-3">
+            <div><label class="field-label">September <span class="month-tag">most recent</span></label>
+              <input class="field-input" name="pay_0" type="number" placeholder="e.g. -1" min="-2" max="8" required/></div>
+            <div><label class="field-label">August</label>
+              <input class="field-input" name="pay_2" type="number" placeholder="e.g. -1" min="-2" max="8" required/></div>
+            <div><label class="field-label">July</label>
+              <input class="field-input" name="pay_3" type="number" placeholder="e.g. -1" min="-2" max="8" required/></div>
+            <div><label class="field-label">June</label>
+              <input class="field-input" name="pay_4" type="number" placeholder="e.g. -1" min="-2" max="8" required/></div>
+            <div><label class="field-label">May</label>
+              <input class="field-input" name="pay_5" type="number" placeholder="e.g. -1" min="-2" max="8" required/></div>
+            <div><label class="field-label">April</label>
+              <input class="field-input" name="pay_6" type="number" placeholder="e.g. -1" min="-2" max="8" required/></div>
+          </div>
+        </div>
+
+        <!-- 3: Bill Amounts -->
+        <div class="card-feature form-card">
+          <div class="card-section-label">🧾 Bill Statement Amounts (NT$)</div>
+          <div class="hint">Statement amount billed each month. Enter <strong>0</strong> if no bill that month.</div>
+          <div class="fg-3">
+            <div><label class="field-label">September <span class="month-tag">recent</span></label>
+              <input class="field-input" name="Bill_amt1" type="number" placeholder="e.g. 20000" required/></div>
+            <div><label class="field-label">August</label>
+              <input class="field-input" name="Bill_amt2" type="number" placeholder="e.g. 18000" required/></div>
+            <div><label class="field-label">July</label>
+              <input class="field-input" name="Bill_amt3" type="number" placeholder="e.g. 15000" required/></div>
+            <div><label class="field-label">June</label>
+              <input class="field-input" name="Bill_amt4" type="number" placeholder="e.g. 12000" required/></div>
+            <div><label class="field-label">May</label>
+              <input class="field-input" name="Bill_amt5" type="number" placeholder="e.g. 10000" required/></div>
+            <div><label class="field-label">April</label>
+              <input class="field-input" name="Bill_amt6" type="number" placeholder="e.g. 9000" required/></div>
+          </div>
+        </div>
+
+        <!-- 4: Payment Amounts -->
+        <div class="card-feature form-card">
+          <div class="card-section-label">💳 Actual Payments Made (NT$)</div>
+          <div class="hint">How much the customer actually paid each month. Enter <strong>0</strong> if nothing was paid.</div>
+          <div class="fg-3">
+            <div><label class="field-label">September <span class="month-tag">recent</span></label>
+              <input class="field-input" name="pay_amt1" type="number" placeholder="e.g. 2000" min="0" required/></div>
+            <div><label class="field-label">August</label>
+              <input class="field-input" name="pay_amt2" type="number" placeholder="e.g. 2000" min="0" required/></div>
+            <div><label class="field-label">July</label>
+              <input class="field-input" name="pay_amt3" type="number" placeholder="e.g. 2000" min="0" required/></div>
+            <div><label class="field-label">June</label>
+              <input class="field-input" name="pay_amt4" type="number" placeholder="e.g. 2000" min="0" required/></div>
+            <div><label class="field-label">May</label>
+              <input class="field-input" name="pay_amt5" type="number" placeholder="e.g. 2000" min="0" required/></div>
+            <div><label class="field-label">April</label>
+              <input class="field-input" name="pay_amt6" type="number" placeholder="e.g. 2000" min="0" required/></div>
+          </div>
+        </div>
+
+        <button class="btn-primary" type="submit" id="submitBtn" style="width:100%;padding:13px;font-size:15px">
+          Run Prediction
+        </button>
+        <div id="form-status"></div>
+
+      </form>
+    </div>
+
+    <!-- RIGHT: SIDEBAR -->
+    <aside>
+
+      <div class="card-feature form-card">
+        <div class="aside-head">Prediction Result</div>
+        <div id="resultBox" style="display:none"></div>
+        <div id="resultPlaceholder" class="placeholder-text">
+          Fill in the form and click <em>Run Prediction</em>.
+        </div>
+      </div>
+
+      <div class="card-feature form-card">
+        <div class="aside-head">
+          Recent Predictions
+          <button class="btn-sm" id="clearHistoryBtn">Clear</button>
+        </div>
+        <div id="historyList">
+          <p class="placeholder-text" style="padding:10px 0">No history yet.</p>
+        </div>
+      </div>
+
+      <div class="card-feature form-card">
+        <div class="aside-head">Analytics</div>
+        <canvas id="riskChart" height="180" style="display:none"></canvas>
+        <p id="chartPlaceholder">Run a prediction to see the chart.</p>
+      </div>
+
+      <div class="card-feature">
+        <div class="aside-head">AI Financial Advisor</div>
+        <div id="aiAdvice">AI advice will appear after prediction.</div>
+      </div>
+
+    </aside>
+  </div>
+
+</main>
+
+<footer>
+  <div>© 2026 CreditPredict</div>
+  <div class="social"></div>
+</footer>
+
+<script>
+window.addEventListener("load", () => {
+  setTimeout(() => {
+    document.getElementById("pageLoader").classList.add("hidden");
+    document.querySelectorAll(".reveal").forEach(el => el.classList.add("visible"));
+  }, 400);
+});
+
+const BACKEND = document.querySelector('meta[name="backend-url"]')?.content || "http://127.0.0.1:5000";
+let riskChart  = null;
+let lastPayload = null;
+
+function serializeForm(form) {
+  const fd  = new FormData(form);
+  const obj = {};
+  fd.forEach((v, k) => {
+    // Keep numeric; empty string → 0
+    obj[k] = v === "" ? 0 : Number(v);
+  });
+  return obj;
+}
+
+/* ── HISTORY ── */
+function saveToHistory(entry) {
+  let hist = JSON.parse(localStorage.getItem("creditHistory") || "[]");
+  hist.unshift(entry);
+  if (hist.length > 5) hist = hist.slice(0, 5);
+  localStorage.setItem("creditHistory", JSON.stringify(hist));
+  renderHistory();
+}
+
+function renderHistory() {
+  const container = document.getElementById("historyList");
+  const hist = JSON.parse(localStorage.getItem("creditHistory") || "[]");
+  if (!hist.length) {
+    container.innerHTML = '<p class="placeholder-text" style="padding:10px 0">No history yet.</p>';
+    return;
+  }
+  container.innerHTML = hist.map(h => `
+    <div class="hist-row">
+      <div style="display:flex;align-items:center;gap:8px">
+        <span class="hist-badge hist-${h.risk}">${h.risk}</span>
+        <span style="color:var(--muted);font-size:10px">${new Date(h.date).toLocaleTimeString([],{hour:'2-digit',minute:'2-digit'})}</span>
+      </div>
+      <div class="hist-row-right">${h.prob}% · Score ${h.score}</div>
+    </div>
+  `).join("");
+  renderChart();
+}
+
+function clearHistory() {
+  localStorage.removeItem("creditHistory");
+  renderHistory();
+  if (riskChart) { riskChart.destroy(); riskChart = null; }
+  document.getElementById("riskChart").style.display      = "none";
+  document.getElementById("chartPlaceholder").style.display = "block";
+}
+
+/* ── CHART ── */
+function renderChart() {
+  const hist = JSON.parse(localStorage.getItem("creditHistory") || "[]");
+  if (!hist.length) return;
+  const canvas = document.getElementById("riskChart");
+  canvas.style.display = "block";
+  document.getElementById("chartPlaceholder").style.display = "none";
+
+  const labels = hist.map(h => new Date(h.date).toLocaleTimeString([],{hour:'2-digit',minute:'2-digit'})).reverse();
+  const probs  = hist.map(h => Number(h.prob)).reverse();
+  const scores = hist.map(h => h.score).reverse();
+
+  if (riskChart) riskChart.destroy();
+  riskChart = new Chart(canvas, {
+    type: "line",
+    data: {
+      labels,
+      datasets: [
+        { label:"Risk %",       data: probs,  borderColor:"#ff6b6b", backgroundColor:"rgba(255,107,107,0.08)", tension:0.4, fill:true, pointRadius:4, pointBackgroundColor:"#ff6b6b" },
+        { label:"Health Score", data: scores, borderColor:"#3bb1ff", backgroundColor:"rgba(59,177,255,0.07)",  tension:0.4, fill:true, pointRadius:4, pointBackgroundColor:"#3bb1ff" }
+      ]
+    },
+    options: {
+      responsive: true,
+      plugins: { legend: { labels: { color:"#aab0cb", font:{family:"Inter",size:10}, boxWidth:10 } } },
+      scales: {
+        x: { ticks:{color:"#aab0cb",font:{size:10}}, grid:{color:"rgba(255,255,255,0.06)"} },
+        y: { ticks:{color:"#aab0cb",font:{size:10}}, grid:{color:"rgba(255,255,255,0.06)"} }
+      }
+    }
+  });
+}
+
+/* ── PREDICT ── */
+document.getElementById("predictForm").addEventListener("submit", async function(e) {
+  e.preventDefault();
+
+  const status = document.getElementById("form-status");
+  const btn    = document.getElementById("submitBtn");
+
+  status.innerHTML = '<span class="spinner"></span> Analyzing…';
+  btn.disabled = true;
+
+  const payload = serializeForm(this);
+  lastPayload   = payload;
+
+  // ── Sanity-check: warn if all pay_status fields are 0 (form default) ──────
+  const payStatusKeys  = ["pay_0","pay_2","pay_3","pay_4","pay_5","pay_6"];
+  const payStatusValues = payStatusKeys.map(k => payload[k]);
+  const allZeroStatus   = payStatusValues.every(v => v === 0);
+  if (allZeroStatus) {
+    const confirmed = confirm(
+      "All repayment status fields are 0 (minimum paid). " +
+      "If the customer paid in full, please enter -1. Continue anyway?"
+    );
+    if (!confirmed) { btn.disabled = false; status.textContent = ""; return; }
+  }
+
+  try {
+    const res  = await fetch(BACKEND + "/predict", {
+      method:  "POST",
+      headers: { "Content-Type": "application/json" },
+      body:    JSON.stringify(payload)
+    });
+    const json = await res.json();
+
+    if (res.ok && json.success) {
+      const pct   = (json.probability * 100).toFixed(2);
+      const rawPct = json.raw_model_probability != null
+                     ? (json.raw_model_probability * 100).toFixed(2)
+                     : null;
+      const score = json.financial_health_score;
+
+      let riskColor = "#4ef58c";
+      if      (json.risk_level === "HIGH")   riskColor = "#ff6b6b";
+      else if (json.risk_level === "MEDIUM") riskColor = "#ffb84f";
+
+      const circumference = 2 * Math.PI * 70;
+
+      // Override notice HTML (shown only when backend applied correction)
+      const overrideHTML = json.was_overridden
+        ? `<div class="override-notice">
+             ℹ️ <strong>Score adjusted</strong> — raw model score was ${rawPct}%.
+             ${json.debug?.override_note || ""}
+           </div>`
+        : (rawPct ? `<div style="font-size:10px;color:var(--muted);margin-top:6px">Raw model score: ${rawPct}%</div>` : "");
+
+      // Debug panel
+      const dbg = json.debug || {};
+      const debugHTML = `
+        <details class="debug-panel">
+          <summary>🔍 Debug info</summary>
+          <div style="margin-top:6px">
+            pay_status: [${(dbg.pay_status_received || []).join(", ")}]<br>
+            avg_util: ${(dbg.avg_util * 100 || 0).toFixed(1)}%<br>
+            payment_ratio: ${(dbg.payment_ratio * 100 || 0).toFixed(1)}%<br>
+            overdue months: ${dbg.total_overdue_months ?? "—"}<br>
+            delinquency streak: ${dbg.delinquency_streak ?? "—"}<br>
+            raw model proba: ${rawPct ?? "—"}%<br>
+            adjusted proba: ${pct}%
+          </div>
+        </details>`;
+
+      document.getElementById("resultBox").innerHTML = `
+        <div class="risk-head" style="color:${riskColor}">${json.risk_level} RISK</div>
+        <div class="risk-sub">Default probability: <strong style="color:${riskColor}">${pct}%</strong></div>
+        ${overrideHTML}
+
+        <div class="score-wrapper">
+          <div class="score-ring">
+            <svg width="150" height="150" viewBox="0 0 150 150">
+              <circle class="score-bg" cx="75" cy="75" r="70"></circle>
+              <circle class="score-progress" id="scoreCircle"
+                cx="75" cy="75" r="70"
+                stroke="${riskColor}"
+                style="stroke-dasharray:${circumference};stroke-dashoffset:${circumference}">
+              </circle>
+            </svg>
+            <div class="score-text" id="scoreText">0</div>
+          </div>
+        </div>
+
+        <hr class="divider">
+        <div class="mini-label">Risk Factors</div>
+        <ul class="factors-ul">${json.risk_factors.map(f=>`<li>${f}</li>`).join("")}</ul>
+
+        <div class="mini-label">Recommended Actions</div>
+        <ul class="factors-ul">${json.recommended_actions.map(a=>`<li>${a}</li>`).join("")}</ul>
+
+        ${debugHTML}
+
+        <hr class="divider">
+        <div class="mini-label">What-If Simulator</div>
+        <p style="font-size:11px;color:var(--muted);margin-bottom:6px">
+          See how increasing monthly payments would change the risk.
+        </p>
+        <div class="whatif-row">
+          <input class="field-input" id="extraPayment" type="number" placeholder="Extra payment (NT$)" min="0"/>
+          <button class="btn-primary" id="simulateBtn" style="padding:8px 14px;white-space:nowrap;font-size:12px">Simulate</button>
+        </div>
+        <div id="simResult"></div>
+      `;
+
+      document.getElementById("resultPlaceholder").style.display = "none";
+      document.getElementById("resultBox").style.display = "block";
+
+      // Animate score ring
+      const circle   = document.getElementById("scoreCircle");
+      const textEl   = document.getElementById("scoreText");
+      let current    = 0;
+      const interval = setInterval(() => {
+        current += score / 80;
+        if (current >= score) { current = score; clearInterval(interval); }
+        circle.style.strokeDashoffset = circumference - (current / 100) * circumference;
+        textEl.innerText = Math.round(current);
+      }, 15);
+
+      // AI Advisor — context-aware text
+      const advice = {
+        HIGH:   "⚠️ High default risk detected. Prioritise clearing overdue balances, reduce credit utilisation below 30%, and avoid new credit applications for at least 6 months.",
+        MEDIUM: "⚡ Moderate risk profile. Focus on consistent on-time payments and gradually reducing outstanding balances to improve your score.",
+        LOW:    "✅ Healthy credit profile. Maintain payment discipline and keep utilisation low to preserve your strong standing."
+      };
+      document.getElementById("aiAdvice").textContent = advice[json.risk_level] || "Analysis complete.";
+
+      saveToHistory({ risk: json.risk_level, prob: pct, score, date: new Date().toISOString() });
+
+      // What-If simulator
+      document.getElementById("simulateBtn").addEventListener("click", async () => {
+        const extra     = Number(document.getElementById("extraPayment").value);
+        const simResult = document.getElementById("simResult");
+        if (!extra || extra <= 0) { simResult.innerHTML = '<span style="color:#ff6b6b">Enter a positive amount.</span>'; return; }
+        simResult.innerHTML = '<span class="spinner"></span> Simulating…';
+        const modified = { ...lastPayload };
+        for (let i = 1; i <= 6; i++) modified["pay_amt" + i] += extra;
+        try {
+          const r = await fetch(BACKEND + "/predict", { method:"POST", headers:{"Content-Type":"application/json"}, body: JSON.stringify(modified) });
+          const j = await r.json();
+          if (r.ok && j.success) {
+            const newPct = (j.probability * 100).toFixed(2);
+            const diff   = (Number(pct) - Number(newPct)).toFixed(2);
+            const better = diff > 0;
+            simResult.innerHTML = `New risk: <strong style="color:${better?'#4ef58c':'#ff6b6b'}">${newPct}%</strong> <span style="color:var(--muted)">(${better?'−':'+'}${Math.abs(diff)}%)</span>`;
+          } else { simResult.innerHTML = '<span style="color:#ff6b6b">Simulation failed.</span>'; }
+        } catch { simResult.innerHTML = '<span style="color:#ff6b6b">Network error.</span>'; }
+      });
+
+      status.textContent = "";
+    } else {
+      status.innerHTML = `<span style="color:#ff6b6b">⚠ ${json.error || json.message || "Prediction failed."}</span>`;
+    }
+  } catch (err) {
+    console.error(err);
+    status.innerHTML = '<span style="color:#ff6b6b">⚠ Cannot reach backend. Make sure Flask is running on port 5000.</span>';
+  }
+
+  btn.disabled = false;
+});
+
+/* ── INIT ── */
+document.addEventListener("DOMContentLoaded", () => {
+  renderHistory();
+  document.getElementById("clearHistoryBtn").addEventListener("click", clearHistory);
+});
+</script>
+
+</body>
+</html>

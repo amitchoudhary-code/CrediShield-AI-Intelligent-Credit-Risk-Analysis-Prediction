@@ -1,0 +1,741 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width,initial-scale=1" />
+<title>Card Designs — CreditPredict</title>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;600;700;800&family=Share+Tech+Mono&display=swap" rel="stylesheet"/>
+<link rel="stylesheet" href="style.css">
+
+<style>
+/* ── Card Designer extras (uses existing CSS vars) ── */
+
+/* Layout */
+.designer-wrap {
+  display: grid;
+  grid-template-columns: 1fr 320px;
+  gap: 28px;
+  align-items: start;
+  margin-top: 32px;
+}
+@media(max-width:900px){ .designer-wrap { grid-template-columns:1fr; } }
+
+/* Stage */
+.card-stage {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 28px;
+  padding: 48px 24px;
+  border-radius: 20px;
+  background: var(--card-bg);
+  border: 1px solid var(--border-color);
+  backdrop-filter: blur(10px);
+  position: relative;
+  overflow: hidden;
+}
+.card-stage::before {
+  content: '';
+  position: absolute; inset: 0;
+  background: radial-gradient(ellipse at 50% 0%, rgba(124,77,255,0.08), transparent 70%);
+  pointer-events: none;
+}
+
+/* The 3-D card */
+.cc {
+  width: 380px; height: 220px;
+  border-radius: 18px;
+  position: relative;
+  cursor: pointer;
+  transform-style: preserve-3d;
+  transition: transform 0.6s cubic-bezier(.23,1,.32,1), filter 0.4s;
+  user-select: none;
+  flex-shrink: 0;
+}
+.cc:hover { transform: rotateY(6deg) rotateX(-3deg) scale(1.03); }
+.cc.flipped { transform: rotateY(180deg) !important; }
+@media(max-width:480px){ .cc { width: 300px; height: 174px; } }
+
+.cc-front, .cc-back {
+  position: absolute; inset: 0;
+  border-radius: 18px;
+  backface-visibility: hidden;
+  overflow: hidden;
+  box-shadow: var(--shadow-strong);
+}
+.cc-back { transform: rotateY(180deg); }
+
+/* Layers inside card */
+.cc-bg   { position:absolute; inset:0; border-radius:18px; transition: background 0.5s; }
+.cc-shine {
+  position:absolute; inset:0; border-radius:18px; z-index:2; pointer-events:none;
+  background: linear-gradient(135deg, rgba(255,255,255,0.18) 0%, rgba(255,255,255,0.04) 40%, transparent 60%, rgba(255,255,255,0.07) 100%);
+}
+.cc-border {
+  position:absolute; inset:0; border-radius:18px; z-index:4; pointer-events:none;
+  border: 1px solid rgba(255,255,255,0.15);
+}
+.cc-holo {
+  position:absolute; inset:0; border-radius:18px; z-index:3; pointer-events:none;
+  background: linear-gradient(110deg, transparent 30%, rgba(255,255,255,0.07) 45%, rgba(124,77,255,0.08) 50%, rgba(59,177,255,0.07) 55%, transparent 65%);
+  opacity:0; transition: opacity 0.3s;
+}
+.cc:hover .cc-holo { opacity:1; }
+
+.cc-content {
+  position:absolute; inset:0; z-index:5;
+  padding: 22px 26px;
+  display:flex; flex-direction:column; justify-content:space-between;
+  color: #fff;
+}
+
+/* Chip */
+.cc-chip {
+  width: 40px; height: 30px; border-radius: 5px;
+  background: linear-gradient(135deg, #d4af37, #ffd700 50%, #b8860b);
+  box-shadow: 0 2px 6px rgba(0,0,0,0.35), inset 0 1px 0 rgba(255,255,255,0.3);
+  position: relative;
+}
+.cc-chip::before, .cc-chip::after {
+  content:''; position:absolute; left:0; right:0; height:1px; background:rgba(0,0,0,0.25);
+}
+.cc-chip::before { top:calc(50% - 4px); }
+.cc-chip::after  { top:calc(50% + 4px); }
+
+.cc-top-row { display:flex; justify-content:space-between; align-items:flex-start; }
+.cc-network {
+  font-weight: 800; font-size: 14px; letter-spacing: 2px;
+  text-shadow: 0 1px 4px rgba(0,0,0,0.4);
+}
+.cc-number {
+  font-family: 'Share Tech Mono', monospace;
+  font-size: 17px; letter-spacing: 3px;
+  text-shadow: 0 1px 4px rgba(0,0,0,0.4);
+  margin-bottom: 4px;
+}
+.cc-bottom { display:flex; justify-content:space-between; align-items:flex-end; }
+.cc-lbl  { font-size: 9px; letter-spacing:1.5px; opacity:0.6; text-transform:uppercase; margin-bottom:2px; }
+.cc-holder { font-weight: 700; font-size:13px; letter-spacing:1px; }
+.cc-expiry-val { font-family: 'Share Tech Mono', monospace; font-size:13px; }
+
+/* Card back */
+.cc-magstrip { position:absolute; top:34px; left:0; right:0; height:40px; background:#111; }
+.cc-sig {
+  position:absolute; top:94px; left:24px; right:24px; height:32px; border-radius:4px;
+  background: repeating-linear-gradient(-45deg,#fff 0,#fff 4px,#f0f0f0 4px,#f0f0f0 8px);
+  display:flex; align-items:center; justify-content:flex-end; padding-right:8px;
+  font-size:11px; color:#555; font-family:'Share Tech Mono',monospace;
+}
+.cc-cvv-box {
+  position:absolute; top:94px; right:24px;
+  background:#fff; color:#111; font-family:'Share Tech Mono',monospace;
+  font-size:13px; padding:5px 10px; border-radius:4px; font-weight:700;
+}
+.cc-back-logo { position:absolute; bottom:22px; right:24px; font-weight:800; font-size:13px; opacity:0.7; }
+.cc-back-note { position:absolute; bottom:22px; left:24px; font-size:9px; opacity:0.35; max-width:180px; line-height:1.5; }
+
+/* Flip hint */
+.flip-hint {
+  font-size: 11px; color: var(--muted); letter-spacing:1px; text-align:center; opacity:0.6;
+}
+
+/* Preset thumbnail row */
+.preset-row { display:flex; gap:10px; flex-wrap:wrap; justify-content:center; }
+.preset-thumb {
+  width: 96px; height: 56px; border-radius: 10px;
+  cursor: pointer; position: relative; overflow:hidden;
+  border: 2px solid transparent;
+  transition: transform 0.25s, border-color 0.2s, box-shadow 0.25s;
+  flex-shrink:0;
+}
+.preset-thumb:hover { transform: translateY(-4px) scale(1.05); }
+.preset-thumb.active { border-color: var(--accent1); box-shadow: 0 0 16px rgba(124,77,255,0.4); }
+.preset-thumb-shine {
+  position:absolute; inset:0; border-radius:8px;
+  background: linear-gradient(135deg, rgba(255,255,255,0.18) 0%, transparent 55%);
+  z-index:2; pointer-events:none;
+}
+.preset-thumb-lbl {
+  position:absolute; bottom:5px; left:6px; right:6px;
+  font-size:8px; font-weight:700; letter-spacing:0.5px;
+  color:rgba(255,255,255,0.85); z-index:3;
+  text-shadow:0 1px 3px rgba(0,0,0,0.7);
+}
+
+/* ── Customizer panel ── */
+.panel { } /* uses .card-feature from style.css */
+
+.ctrl-group { margin-bottom: 16px; }
+.ctrl-label {
+  display:block; font-size:11px; font-weight:700; letter-spacing:0.8px;
+  text-transform:uppercase; color:var(--muted); margin-bottom:6px;
+}
+.ctrl-input, .ctrl-select {
+  width:100%; background:var(--glass-contrast);
+  border:1px solid var(--border-color); border-radius:10px;
+  padding:9px 12px; color:var(--text);
+  font-family:'Inter',sans-serif; font-size:13px;
+  outline:none; transition: border-color 0.2s, box-shadow 0.2s;
+}
+.ctrl-input:focus, .ctrl-select:focus {
+  border-color:var(--accent1); box-shadow:0 0 0 3px rgba(124,77,255,0.14);
+}
+.ctrl-select {
+  cursor:pointer; appearance:none;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='10' height='10' viewBox='0 0 24 24' fill='%23aab0cb'%3E%3Cpath d='M7 10l5 5 5-5z'/%3E%3C/svg%3E");
+  background-repeat:no-repeat; background-position:right 12px center; background-color:var(--glass-contrast);
+  padding-right:30px;
+}
+.ctrl-select option { background:var(--bg-1); }
+
+.swatch-row { display:flex; gap:7px; flex-wrap:wrap; }
+.swatch {
+  width:30px; height:30px; border-radius:8px;
+  cursor:pointer; border:2px solid transparent;
+  transition:transform 0.18s, border-color 0.18s, box-shadow 0.18s;
+  box-shadow:0 2px 6px rgba(0,0,0,0.35);
+}
+.swatch:hover { transform:scale(1.18); }
+.swatch.active { border-color:#fff; box-shadow:0 0 0 3px rgba(255,255,255,0.18), 0 2px 6px rgba(0,0,0,0.35); }
+.swatch-custom {
+  width:30px; height:30px; border-radius:8px;
+  border:2px dashed var(--border-color); background:transparent;
+  cursor:pointer; display:flex; align-items:center; justify-content:center;
+  font-size:15px; transition:border-color 0.2s; position:relative; overflow:hidden;
+  color:var(--muted);
+}
+.swatch-custom input[type=color] {
+  position:absolute; inset:0; opacity:0; cursor:pointer; width:100%; height:100%;
+}
+.swatch-custom:hover { border-color:var(--accent1); }
+
+.tex-row { display:flex; gap:7px; flex-wrap:wrap; }
+.tex-btn {
+  padding:5px 11px; border-radius:8px;
+  border:1px solid var(--border-color); background:var(--glass-contrast);
+  color:var(--muted); font-size:11px; font-weight:700; letter-spacing:0.5px;
+  cursor:pointer; transition:all 0.2s; text-transform:uppercase;
+  font-family:'Inter',sans-serif;
+}
+.tex-btn:hover { border-color:var(--accent1); color:var(--text); }
+.tex-btn.active {
+  background:rgba(124,77,255,0.12); border-color:var(--accent1);
+  color:var(--accent1); box-shadow:0 0 8px rgba(124,77,255,0.2);
+}
+
+.panel-divider { height:1px; background:var(--border-color); margin:18px 0; }
+
+.btn-save {
+  width:100%; padding:12px;
+  border-radius:12px; border:none;
+  background:linear-gradient(90deg, var(--accent1), var(--accent2));
+  color:#fff; font-family:'Inter',sans-serif;
+  font-size:13px; font-weight:700; letter-spacing:1px;
+  cursor:pointer; transition:transform 0.2s, box-shadow 0.25s;
+  box-shadow:0 6px 20px rgba(124,77,255,0.3);
+}
+.btn-save:hover { transform:translateY(-2px); box-shadow:0 10px 28px rgba(124,77,255,0.45); }
+
+/* Section label inside card */
+.card-section-label-2 {
+  font-size:10px; font-weight:700; text-transform:uppercase; letter-spacing:1.4px;
+  color:var(--accent2); margin-bottom:16px;
+  display:flex; align-items:center; gap:8px;
+}
+.card-section-label-2::after { content:''; flex:1; height:1px; background:var(--border-color); }
+
+/* Featured grid below */
+.featured-grid {
+  display:grid;
+  grid-template-columns: repeat(auto-fill, minmax(260px,1fr));
+  gap:18px; margin-top:16px;
+}
+.featured-wrap {
+  cursor:pointer; transition:transform 0.3s;
+}
+.featured-wrap:hover { transform:translateY(-6px); }
+.featured-card {
+  width:100%; aspect-ratio:1.73/1;
+  border-radius:14px; position:relative; overflow:hidden;
+  box-shadow: var(--shadow-strong);
+}
+.featured-card-inner {
+  position:absolute; inset:0; padding:18px 20px;
+  display:flex; flex-direction:column; justify-content:space-between;
+  color:#fff;
+}
+.featured-card-shine {
+  position:absolute; inset:0; border-radius:14px;
+  background:linear-gradient(135deg,rgba(255,255,255,0.15) 0%,transparent 55%);
+  z-index:2; pointer-events:none;
+}
+.featured-card-border {
+  position:absolute; inset:0; border-radius:14px;
+  border:1px solid rgba(255,255,255,0.12); z-index:3; pointer-events:none;
+}
+.featured-info { margin-top:10px; display:flex; justify-content:space-between; align-items:center; }
+.featured-name { font-size:13px; font-weight:700; color:var(--text); }
+.featured-tag {
+  font-size:10px; padding:3px 9px; border-radius:20px;
+  font-weight:700; letter-spacing:0.5px;
+}
+
+/* Accent bar on cards section */
+.section-title-row {
+  display:flex; align-items:baseline; gap:14px; margin-bottom:6px;
+}
+.section-badge {
+  font-size:10px; font-weight:700; padding:3px 10px; border-radius:20px;
+  background:rgba(124,77,255,0.15); color:var(--accent1);
+  letter-spacing:0.5px; border:1px solid rgba(124,77,255,0.25);
+}
+</style>
+</head>
+
+<body class="theme-b hex-bg">
+<div id="pageLoader"><div class="loader-glow"></div></div>
+
+<header>
+  <div class="logo">CreditPredict</div>
+  <nav>
+    <a href="index.html">Home</a>
+    <a href="cards.html">Card Designs</a>
+    <a href="predict.html">Predict</a>
+    <a href="project.html">Project</a>
+  </nav>
+  <div class="header-actions">
+    <div class="style-switcher" id="styleSwitcher">
+      <button class="style-btn" id="styleBtn">
+        <span id="styleLabel">Style B</span>
+        <svg width="14" height="14" viewBox="0 0 24 24" fill="none"><path d="M6 9l6 6 6-6" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+      </button>
+      <div class="style-menu" id="styleMenu">
+        <button class="style-item" data-style="a">A — Clean Fintech</button>
+        <button class="style-item" data-style="b">B — Orbifi Premium</button>
+        <button class="style-item" data-style="c">C — Corporate Gold</button>
+        <button class="style-item" data-style="d">D — Hybrid Modern</button>
+      </div>
+    </div>
+  </div>
+</header>
+
+<main class="section page-transition reveal">
+
+  <!-- Page title -->
+  <div class="section-title-row">
+    <div class="section-title" style="margin-bottom:0">Card Designer</div>
+    <span class="section-badge">LIVE PREVIEW</span>
+  </div>
+  <p style="color:var(--muted);font-size:14px;margin-bottom:0">
+    Customise your card design in real time — colors, texture, name, and network.
+  </p>
+
+  <!-- Designer layout -->
+  <div class="designer-wrap">
+
+    <!-- LEFT: stage + presets -->
+    <div style="display:flex;flex-direction:column;gap:24px;">
+
+      <!-- Stage -->
+      <div class="card-stage" id="cardStage">
+        <div class="cc" id="mainCard">
+          <!-- FRONT -->
+          <div class="cc-front">
+            <div class="cc-bg" id="ccBg"></div>
+            <div class="cc-shine"></div>
+            <div class="cc-holo"></div>
+            <div class="cc-border"></div>
+            <div class="cc-content">
+              <div class="cc-top-row">
+                <div class="cc-chip"></div>
+                <div class="cc-network" id="ccNet">VISA</div>
+              </div>
+              <div>
+                <div class="cc-number" id="ccNum">4821 •••• •••• 7734</div>
+                <div class="cc-bottom">
+                  <div><div class="cc-lbl">Card Holder</div><div class="cc-holder" id="ccName">ALEX MORGAN</div></div>
+                  <div style="text-align:right"><div class="cc-lbl">Expires</div><div class="cc-expiry-val" id="ccExp">09/28</div></div>
+                </div>
+              </div>
+            </div>
+          </div>
+          <!-- BACK -->
+          <div class="cc-back">
+            <div class="cc-bg" id="ccBgBack"></div>
+            <div class="cc-shine"></div>
+            <div class="cc-magstrip"></div>
+            <div class="cc-sig">AUTHORIZED SIGNATURE</div>
+            <div class="cc-cvv-box" id="ccCVV">737</div>
+            <div class="cc-back-logo" id="ccNetBack">VISA</div>
+            <div class="cc-back-note">This card is property of CreditPredict Bank. Subject to cardholder agreement.</div>
+            <div class="cc-border"></div>
+          </div>
+        </div>
+        <div class="flip-hint">Click card to flip</div>
+      </div>
+
+      <!-- Presets -->
+      <div class="card-feature">
+        <div class="card-section-label-2">Quick Presets</div>
+        <div class="preset-row" id="presetRow"></div>
+      </div>
+
+      <!-- Featured gallery -->
+      <div>
+        <div class="card-section-label-2" style="margin-top:8px">Featured Gallery</div>
+        <div class="featured-grid" id="featuredGrid"></div>
+      </div>
+
+    </div>
+
+    <!-- RIGHT: Customizer -->
+    <div class="card-feature" style="position:sticky;top:90px;">
+      <div class="card-section-label-2">Customise Card</div>
+
+      <div class="ctrl-group">
+        <label class="ctrl-label">Cardholder Name</label>
+        <input class="ctrl-input" id="inName" placeholder="YOUR NAME" maxlength="22" value="ALEX MORGAN" oninput="updateCard()"/>
+      </div>
+
+      <div class="ctrl-group">
+        <label class="ctrl-label">Last 4 Digits</label>
+        <input class="ctrl-input" id="inNum" placeholder="7734" maxlength="4" value="7734" oninput="updateCard()"/>
+      </div>
+
+      <div class="ctrl-group">
+        <label class="ctrl-label">Expiry (MM/YY)</label>
+        <input class="ctrl-input" id="inExp" placeholder="09/28" maxlength="5" value="09/28" oninput="updateCard()"/>
+      </div>
+
+      <div class="ctrl-group">
+        <label class="ctrl-label">CVV</label>
+        <input class="ctrl-input" id="inCVV" placeholder="•••" maxlength="4" value="737" type="password" oninput="updateCard()"/>
+      </div>
+
+      <div class="ctrl-group">
+        <label class="ctrl-label">Network</label>
+        <select class="ctrl-select" id="inNet" onchange="updateCard()">
+          <option>VISA</option>
+          <option>MASTERCARD</option>
+          <option>AMEX</option>
+          <option>DISCOVER</option>
+          <option>UNIONPAY</option>
+        </select>
+      </div>
+
+      <div class="panel-divider"></div>
+
+      <div class="ctrl-group">
+        <label class="ctrl-label">Card Color</label>
+        <div class="swatch-row" id="colorRow"></div>
+      </div>
+
+      <div class="ctrl-group">
+        <label class="ctrl-label">Accent Glow</label>
+        <div class="swatch-row" id="glowRow"></div>
+      </div>
+
+      <div class="ctrl-group">
+        <label class="ctrl-label">Surface Texture</label>
+        <div class="tex-row" id="texRow"></div>
+      </div>
+
+      <div class="panel-divider"></div>
+
+      <button class="btn-save" id="saveBtn" onclick="saveDesign()">Save Design</button>
+    </div>
+
+  </div>
+
+</main>
+
+<footer>
+  <div>© 2026 CreditPredict</div>
+  <div><a href="predict.html" style="color:var(--muted);text-decoration:none;font-weight:600">→ Run Prediction</a></div>
+</footer>
+
+<script src="config.js"></script>
+<script src="script.js"></script>
+<script>
+/* ── CARD DESIGNER STATE ─────────────────────────────────── */
+const S = {
+  bg:      'linear-gradient(135deg,#1a1436,#05050a)',
+  glow:    '#7c4dff',
+  texture: 'gloss'
+};
+
+/* ── COLOUR PALETTES ── */
+const COLORS = [
+  { label:'Void',    val:'linear-gradient(135deg,#0a0814,#05050a)' },
+  { label:'Purple',  val:'linear-gradient(135deg,#1a0a2e,#0a0a2e)' },
+  { label:'Navy',    val:'linear-gradient(135deg,#06122a,#030b1a)'  },
+  { label:'Rouge',   val:'linear-gradient(135deg,#1a0508,#0a0005)'  },
+  { label:'Forest',  val:'linear-gradient(135deg,#05180a,#030f06)'  },
+  { label:'Onyx',    val:'linear-gradient(135deg,#111118,#06060e)'  },
+  { label:'Silver',  val:'linear-gradient(135deg,#e8eef8,#ccd4e4)'  },
+  { label:'Gold',    val:'linear-gradient(135deg,#1e1500,#0e0b00)'  },
+];
+
+const GLOWS = [
+  { val:'#7c4dff', bg:'#7c4dff' },
+  { val:'#3bb1ff', bg:'#3bb1ff' },
+  { val:'#ffd27a', bg:'#ffd27a' },
+  { val:'#4ef58c', bg:'#4ef58c' },
+  { val:'#ff6b6b', bg:'#ff6b6b' },
+  { val:'#ff8c42', bg:'#ff8c42' },
+];
+
+const TEXTURES = ['Gloss','Matte','Metal','Holo','Carbon'];
+
+/* ── PRESETS ── */
+const PRESETS = [
+  { name:'Midnight',   bg:'linear-gradient(135deg,#0a0814,#05050a)',   glow:'#7c4dff', tex:'Gloss'  },
+  { name:'Nebula',     bg:'linear-gradient(135deg,#1a0a2e,#0a0a2e)',   glow:'#3bb1ff', tex:'Holo'   },
+  { name:'Crimson',    bg:'linear-gradient(135deg,#1a0508,#0a0005)',    glow:'#ff6b6b', tex:'Matte'  },
+  { name:'Emerald',    bg:'linear-gradient(135deg,#05180a,#030f06)',    glow:'#4ef58c', tex:'Gloss'  },
+  { name:'Goldenrod',  bg:'linear-gradient(135deg,#1e1500,#0e0b00)',    glow:'#ffd27a', tex:'Metal'  },
+  { name:'Arctic',     bg:'linear-gradient(135deg,#e8eef8,#ccd4e4)',    glow:'#3bb1ff', tex:'Gloss'  },
+  { name:'Carbon',     bg:'linear-gradient(135deg,#111118,#06060e)',    glow:'#7c4dff', tex:'Carbon' },
+  { name:'Flame',      bg:'linear-gradient(135deg,#1a0800,#0a0400)',    glow:'#ff8c42', tex:'Holo'   },
+];
+
+/* ── BUILD BACKGROUND VALUE ── */
+function makeBg(bg, glow, tex) {
+  const glowLayer = `radial-gradient(ellipse at 30% 80%, ${glow}30 0%, transparent 60%)`;
+
+  if (tex === 'Metal') {
+    return `linear-gradient(160deg,rgba(255,255,255,0.14) 0%,rgba(255,255,255,0.03) 30%,rgba(0,0,0,0.08) 55%,rgba(255,255,255,0.1) 100%), ${glowLayer}, ${bg}`;
+  }
+  if (tex === 'Carbon') {
+    return `repeating-linear-gradient(0deg,rgba(255,255,255,0.025) 0,rgba(255,255,255,0.025) 1px,transparent 1px,transparent 4px),
+            repeating-linear-gradient(90deg,rgba(255,255,255,0.025) 0,rgba(255,255,255,0.025) 1px,transparent 1px,transparent 4px),
+            ${glowLayer}, ${bg}`;
+  }
+  if (tex === 'Holo') {
+    return `linear-gradient(110deg,transparent 30%,rgba(255,255,255,0.07) 45%,rgba(124,77,255,0.08) 50%,rgba(59,177,255,0.07) 55%,transparent 65%),
+            ${glowLayer}, ${bg}`;
+  }
+  if (tex === 'Matte') {
+    return `linear-gradient(135deg,rgba(255,255,255,0.025) 0%,rgba(0,0,0,0.04) 100%), ${glowLayer}, ${bg}`;
+  }
+  // Gloss (default)
+  return `${glowLayer}, ${bg}`;
+}
+
+/* ── APPLY STYLE TO CARD ── */
+function applyCard() {
+  const bgVal = makeBg(S.bg, S.glow, S.texture);
+  ['ccBg','ccBgBack'].forEach(id => {
+    document.getElementById(id).style.backgroundImage = bgVal;
+  });
+  const isLight = S.bg.includes('#e8') || S.bg.includes('#cc') || S.bg.includes('#f');
+  const textCol = isLight ? 'rgba(10,10,20,0.9)' : '#fff';
+  document.querySelector('.cc-content').style.color = textCol;
+  document.getElementById('mainCard').style.filter = `drop-shadow(0 0 22px ${S.glow}44)`;
+  document.getElementById('ccNet').style.color = isLight ? '#333' : S.glow;
+}
+
+/* ── UPDATE TEXT FIELDS ── */
+function updateCard() {
+  const name = document.getElementById('inName').value.toUpperCase() || 'YOUR NAME';
+  const num  = document.getElementById('inNum').value.replace(/\D/g,'').slice(0,4) || '0000';
+  const exp  = document.getElementById('inExp').value || 'MM/YY';
+  const cvv  = document.getElementById('inCVV').value || '•••';
+  const net  = document.getElementById('inNet').value;
+  document.getElementById('ccName').textContent   = name;
+  document.getElementById('ccNum').textContent    = `4821 •••• •••• ${num}`;
+  document.getElementById('ccExp').textContent    = exp;
+  document.getElementById('ccCVV').textContent    = cvv;
+  document.getElementById('ccNet').textContent    = net;
+  document.getElementById('ccNetBack').textContent = net;
+}
+
+/* ── SWATCH BUILDERS ── */
+function buildColors() {
+  const row = document.getElementById('colorRow');
+  COLORS.forEach((c, i) => {
+    const el = document.createElement('div');
+    el.className = 'swatch' + (i === 0 ? ' active' : '');
+    el.style.backgroundImage = c.val;
+    el.title = c.label;
+    el.onclick = () => {
+      row.querySelectorAll('.swatch').forEach(s => s.classList.remove('active'));
+      el.classList.add('active');
+      S.bg = c.val; applyCard();
+    };
+    row.appendChild(el);
+  });
+  // Custom
+  const custom = document.createElement('div');
+  custom.className = 'swatch-custom'; custom.title = 'Custom';
+  custom.innerHTML = `<span>+</span><input type="color" id="customColor" value="#0a0814"/>`;
+  custom.querySelector('input').oninput = e => { S.bg = e.target.value; applyCard(); };
+  row.appendChild(custom);
+}
+
+function buildGlows() {
+  const row = document.getElementById('glowRow');
+  GLOWS.forEach((g, i) => {
+    const el = document.createElement('div');
+    el.className = 'swatch' + (i === 0 ? ' active' : '');
+    el.style.background = g.bg;
+    el.onclick = () => {
+      row.querySelectorAll('.swatch').forEach(s => s.classList.remove('active'));
+      el.classList.add('active');
+      S.glow = g.val; applyCard();
+    };
+    row.appendChild(el);
+  });
+}
+
+function buildTextures() {
+  const row = document.getElementById('texRow');
+  TEXTURES.forEach((t, i) => {
+    const btn = document.createElement('button');
+    btn.className = 'tex-btn' + (i === 0 ? ' active' : '');
+    btn.textContent = t;
+    btn.onclick = () => {
+      row.querySelectorAll('.tex-btn').forEach(b => b.classList.remove('active'));
+      btn.classList.add('active');
+      S.texture = t; applyCard();
+    };
+    row.appendChild(btn);
+  });
+}
+
+/* ── PRESET THUMBS ── */
+function buildPresets() {
+  const row = document.getElementById('presetRow');
+  PRESETS.forEach((p, i) => {
+    const el = document.createElement('div');
+    el.className = 'preset-thumb' + (i === 0 ? ' active' : '');
+    el.style.backgroundImage = `radial-gradient(ellipse at 30% 80%,${p.glow}44 0%,transparent 60%),${p.bg}`;
+    el.innerHTML = `<div class="preset-thumb-shine"></div><div class="preset-thumb-lbl">${p.name}</div>`;
+    el.onclick = () => {
+      document.querySelectorAll('.preset-thumb').forEach(t => t.classList.remove('active'));
+      el.classList.add('active');
+      applyPreset(p);
+    };
+    row.appendChild(el);
+  });
+}
+
+function applyPreset(p) {
+  S.bg = p.bg; S.glow = p.glow; S.texture = p.tex;
+  // sync glow swatches
+  document.querySelectorAll('#glowRow .swatch').forEach(s => s.classList.remove('active'));
+  const gSwatch = [...document.querySelectorAll('#glowRow .swatch')].find(s => s.style.background === p.glow);
+  if (gSwatch) gSwatch.classList.add('active');
+  // sync texture btns
+  document.querySelectorAll('.tex-btn').forEach(b => {
+    b.classList.toggle('active', b.textContent === p.tex);
+  });
+  applyCard();
+}
+
+/* ── FEATURED GALLERY ── */
+function buildFeatured() {
+  const grid = document.getElementById('featuredGrid');
+  const tags  = ['PREMIUM','EXCLUSIVE','LIMITED','ELITE','RARE','STANDARD','QUANTUM','PHANTOM'];
+  PRESETS.forEach((p, i) => {
+    const wrap = document.createElement('div');
+    wrap.className = 'featured-wrap';
+    wrap.onclick = () => {
+      document.querySelectorAll('.preset-thumb').forEach(t => t.classList.remove('active'));
+      applyPreset(p);
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    };
+
+    const fc = document.createElement('div');
+    fc.className = 'featured-card';
+    fc.style.backgroundImage = `radial-gradient(ellipse at 30% 80%,${p.glow}44 0%,transparent 60%),${p.bg}`;
+    fc.style.boxShadow = `0 12px 36px ${p.glow}33`;
+
+    const isLight = p.bg.includes('#e8') || p.bg.includes('#cc');
+    const tc = isLight ? 'rgba(10,10,20,0.85)' : '#fff';
+
+    fc.innerHTML = `
+      <div class="featured-card-shine"></div>
+      <div class="featured-card-border"></div>
+      <div class="featured-card-inner" style="color:${tc}">
+        <div style="display:flex;justify-content:space-between;align-items:flex-start">
+          <div style="width:34px;height:24px;background:linear-gradient(135deg,#d4af37,#ffd700);border-radius:4px;box-shadow:0 2px 6px rgba(0,0,0,0.4)"></div>
+          <span style="font-weight:800;font-size:12px;letter-spacing:2px;color:${p.glow}">${['VISA','MASTERCARD','AMEX','VISA','DISCOVER','VISA','AMEX','MASTERCARD'][i]}</span>
+        </div>
+        <div>
+          <div style="font-family:'Share Tech Mono',monospace;font-size:12px;letter-spacing:2px;opacity:0.75;margin-bottom:6px">•••• •••• •••• 7734</div>
+          <div style="display:flex;justify-content:space-between">
+            <span style="font-weight:700;font-size:11px;opacity:0.8">ALEX MORGAN</span>
+            <span style="font-family:'Share Tech Mono',monospace;font-size:11px;opacity:0.5">09/28</span>
+          </div>
+        </div>
+      </div>`;
+
+    const info = document.createElement('div');
+    info.className = 'featured-info';
+    info.innerHTML = `
+      <span class="featured-name">${p.name}</span>
+      <span class="featured-tag" style="background:${p.glow}1a;color:${p.glow};border:1px solid ${p.glow}33">${tags[i]}</span>`;
+
+    wrap.appendChild(fc);
+    wrap.appendChild(info);
+    grid.appendChild(wrap);
+  });
+}
+
+/* ── FLIP ── */
+document.getElementById('mainCard').addEventListener('click', function() {
+  this.classList.toggle('flipped');
+});
+
+/* ── 3D TILT ── */
+const stage = document.getElementById('cardStage');
+const mainCard = document.getElementById('mainCard');
+stage.addEventListener('mousemove', e => {
+  if (mainCard.classList.contains('flipped')) return;
+  const r  = mainCard.getBoundingClientRect();
+  const rx = ((e.clientY - r.top  - r.height/2) / (r.height/2)) * -10;
+  const ry = ((e.clientX - r.left - r.width /2) / (r.width /2)) *  13;
+  mainCard.style.transform = `perspective(900px) rotateX(${rx}deg) rotateY(${ry}deg) scale(1.02)`;
+});
+stage.addEventListener('mouseleave', () => {
+  mainCard.style.transform = '';
+});
+
+/* ── SAVE ── */
+function saveDesign() {
+  const btn = document.getElementById('saveBtn');
+  localStorage.setItem('savedCard', JSON.stringify({
+    ...S,
+    name: document.getElementById('inName').value,
+    number: document.getElementById('inNum').value,
+    expiry: document.getElementById('inExp').value,
+    network: document.getElementById('inNet').value,
+  }));
+  btn.textContent = '✓ Saved!';
+  btn.style.background = 'linear-gradient(90deg,#4ef58c,#2ec46e)';
+  setTimeout(() => { btn.textContent = 'Save Design'; btn.style.background = ''; }, 2000);
+}
+
+/* ── LOAD SAVED ── */
+function loadSaved() {
+  try {
+    const d = JSON.parse(localStorage.getItem('savedCard'));
+    if (!d) return;
+    if (d.name)    document.getElementById('inName').value    = d.name;
+    if (d.number)  document.getElementById('inNum').value     = d.number;
+    if (d.expiry)  document.getElementById('inExp').value     = d.expiry;
+    if (d.network) document.getElementById('inNet').value     = d.network;
+    if (d.bg)      S.bg      = d.bg;
+    if (d.glow)    S.glow    = d.glow;
+    if (d.texture) S.texture = d.texture;
+    updateCard(); applyCard();
+  } catch(e) {}
+}
+
+/* ── INIT ── */
+buildColors(); buildGlows(); buildTextures(); buildPresets(); buildFeatured();
+applyCard(); updateCard(); loadSaved();
+</script>
+</body>
+</html>

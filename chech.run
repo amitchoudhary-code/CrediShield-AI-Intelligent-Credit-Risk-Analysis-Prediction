@@ -1,0 +1,98 @@
+cd "C:\Users\ac610\OneDrive\Desktop\NEWCARD\backend"
+py app.py
+cd "C:\Users\ac610\OneDrive\Desktop\NEWCARD"
+npx serve
+
+{
+  "LIMIT_BAL": 300000,
+  "AGE": 32,
+  "SEX": 1,
+  "MARRIAGE": 1,
+  "EDUCATION": 2,
+
+  "PAY_0": 0,
+  "PAY_2": 0,
+  "PAY_3": -1,
+  "PAY_4": -1,
+  "PAY_5": 0,
+  "PAY_6": 0,
+
+  "BILL_AMT1": 12000,
+  "BILL_AMT2": 15000,
+  "BILL_AMT3": 14000,
+  "BILL_AMT4": 16000,
+  "BILL_AMT5": 15500,
+  "BILL_AMT6": 15000,
+
+  "PAY_AMT1": 15000,
+  "PAY_AMT2": 16000,
+  "PAY_AMT3": 14000,
+  "PAY_AMT4": 16000,
+  "PAY_AMT5": 15500,
+  "PAY_AMT6": 15000,
+
+  "risk": "LOW"
+}
+HIGH
+{
+  "LIMIT_BAL": 50000,
+  "AGE": 45,
+  "SEX": 2,
+  "MARRIAGE": 2,
+  "EDUCATION": 3,
+
+  "PAY_0": 2,
+  "PAY_2": 3,
+  "PAY_3": 2,
+  "PAY_4": 4,
+  "PAY_5": 3,
+  "PAY_6": 2,
+
+  "BILL_AMT1": 35000,
+  "BILL_AMT2": 38000,
+  "BILL_AMT3": 40000,
+  "BILL_AMT4": 42000,
+  "BILL_AMT5": 45000,
+  "BILL_AMT6": 47000,
+
+  "PAY_AMT1": 5000,
+  "PAY_AMT2": 3000,
+  "PAY_AMT3": 2000,
+  "PAY_AMT4": 4000,
+  "PAY_AMT5": 3000,
+  "PAY_AMT6": 2000,
+
+  "risk": "HIGH"
+}
+medium
+{
+  "LIMIT_BAL": 150000,
+  "AGE": 29,
+  "SEX": 1,
+  "MARRIAGE": 1,
+  "EDUCATION": 2,
+
+  "PAY_0": 1,
+  "PAY_2": 0,
+  "PAY_3": 1,
+  "PAY_4": 0,
+  "PAY_5": -1,
+  "PAY_6": 0,
+
+  "BILL_AMT1": 28000,
+  "BILL_AMT2": 30000,
+  "BILL_AMT3": 31000,
+  "BILL_AMT4": 29500,
+  "BILL_AMT5": 30500,
+  "BILL_AMT6": 30000,
+
+  "PAY_AMT1": 10000,
+  "PAY_AMT2": 12000,
+  "PAY_AMT3": 8000,
+  "PAY_AMT4": 15000,
+  "PAY_AMT5": 10000,
+  "PAY_AMT6": 12000,
+
+  "risk": "MEDIUM"
+}
+

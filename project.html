@@ -1,0 +1,40 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"/><meta name="viewport" content="width=device-width,initial-scale=1"/><title>Project — CreditPredict</title><link rel="stylesheet" href="style.css"></head><body class="theme-a">
+<header><div class="logo">CreditPredict</div><nav><a href="index.html">Home</a><a href="cards.html">Cards</a></nav>
+    <div class="header-actions">
+      <button class="btn-primary">Sign In</button>
+
+      <div class="style-switcher" id="styleSwitcher">
+        <button class="style-btn" id="styleBtn">
+          <span id="styleLabel">Style A</span>
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" aria-hidden><path d="M6 9l6 6 6-6" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+        </button>
+
+        <div class="style-menu" id="styleMenu" aria-hidden="true">
+          <button class="style-item" data-style="a">A — Clean Fintech</button>
+          <button class="style-item" data-style="b">B — Orbifi Premium</button>
+          <button class="style-item" data-style="c">C — Corporate Gold</button>
+          <button class="style-item" data-style="d">D — Hybrid Modern</button>
+        </div>
+      </div>
+    </div>
+</header>
+<main class="page-transition section reveal">
+  <div class="section-title">Full Project: Credit Card Behaviour Score Prediction</div>
+  <p class="muted">Comprehensive documentation, notebook, model files and explanation for reproducibility.</p>
+
+  <section class="info-grid" style="margin-top:18px">
+    <div class="info-box"><h3>Overview</h3><p>This project predicts whether a customer will default next month. It prioritizes recall (catching defaulters) while keeping precision reasonable to avoid false positives.</p></div>
+    <div class="info-box"><h3>Data</h3><p>Train: 25,247 rows, Validation: 5,016 rows. Target: next_month_default.</p></div>
+    <div class="info-box"><h3>Repro</h3><p>Notebook, preprocessing scripts and model artifacts are included in the repo for reproducibility.</p></div>
+  </section>
+
+  <section style="margin-top:20px">
+    <div class="section-title">Downloadables</div>
+    <div style="display:flex;gap:12px;margin-top:12px"><a class="ctrl" href="#">Download Notebook</a><a class="ctrl" href="#">Download Model (best_model.pkl)</a></div>
+  </section>
+</main>
+<footer><div>&copy; CreditPredict</div></footer>
+<script src="config.js"></script>
+<script src="script.js"></script>
+
